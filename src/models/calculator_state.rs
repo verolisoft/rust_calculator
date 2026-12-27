@@ -1,8 +1,6 @@
 
-use crate::calculator::operations::{
-    self,
-    Operation,
-};
+use crate::calculator::action::CalculatorAction;
+use crate::calculator::operations::{self, Operation};
 
 #[derive(Debug)]
 pub struct CalculatorState {
@@ -26,7 +24,6 @@ impl Default for CalculatorState {
 }
 
 impl CalculatorState {
-
     pub fn display(&self) -> &str {
         &self.display
     }
@@ -35,7 +32,22 @@ impl CalculatorState {
         self.message.as_deref()
     }
 
-    pub fn input_digit(&mut self, digit: char) {
+    pub fn execute(&mut self, action: CalculatorAction) {
+        match action {
+            CalculatorAction::InputDigit(digit) => self.input_digit(digit),
+            CalculatorAction::InputDecimal => self.input_decimal(),
+            CalculatorAction::Percent => self.percent(),
+            CalculatorAction::SelectOperation(operation) => {
+                self.select_operation(operation);
+            }
+            CalculatorAction::Calculate => self.calculate(),
+            CalculatorAction::Clear => self.clear(),
+            CalculatorAction::Backspace => self.backspace(),
+            CalculatorAction::ToggleSign => self.toggle_sign(),
+        }
+    }
+
+    fn input_digit(&mut self, digit: char) {
         if !digit.is_ascii_digit() {
             return;
         }
@@ -54,7 +66,7 @@ impl CalculatorState {
         self.display.push(digit);
     }
 
-    pub fn input_decimal(&mut self) {
+    fn input_decimal(&mut self) {
         self.message = None;
 
         if self.replace_display {
@@ -67,7 +79,7 @@ impl CalculatorState {
         }
     }
 
-    pub fn percent(&mut self) {
+    fn percent(&mut self) {
         self.message = None;
 
         if let Ok(value) = self.display.parse::<f64>() {
@@ -75,7 +87,7 @@ impl CalculatorState {
         }
     }
 
-    pub fn select_operation(&mut self, operation: Operation) {
+    fn select_operation(&mut self, operation: Operation) {
         if let Ok(value) = self.display.parse::<f64>() {
             self.stored_value = Some(value);
             self.pending_operation = Some(operation);
@@ -84,7 +96,7 @@ impl CalculatorState {
         }
     }
 
-    pub fn calculate(&mut self) {
+    fn calculate(&mut self) {
         let (Some(a), Some(operation)) = (
             self.stored_value,
             self.pending_operation,
@@ -114,7 +126,7 @@ impl CalculatorState {
         }
     }
 
-    pub fn clear(&mut self) {
+    fn clear(&mut self) {
         self.display = "0".to_string();
         self.stored_value = None;
         self.pending_operation = None;
@@ -122,7 +134,7 @@ impl CalculatorState {
         self.message = None;
     }
 
-    pub fn backspace(&mut self) {
+    fn backspace(&mut self) {
         self.message = None;
         self.replace_display = false;
 
@@ -133,7 +145,7 @@ impl CalculatorState {
         }
     }
 
-    pub fn toggle_sign(&mut self) {
+    fn toggle_sign(&mut self) {
         if self.display == "0" {
             return;
         }
@@ -149,15 +161,17 @@ impl CalculatorState {
 
 #[cfg(test)]
 mod tests {
+    use crate::calculator::action::CalculatorAction;
+
     use super::CalculatorState;
 
     #[test]
     fn percent_divides_the_display_by_one_hundred() {
         let mut state = CalculatorState::default();
 
-        state.input_digit('5');
-        state.input_digit('0');
-        state.percent();
+        state.execute(CalculatorAction::InputDigit('5'));
+        state.execute(CalculatorAction::InputDigit('0'));
+        state.execute(CalculatorAction::Percent);
 
         assert_eq!(state.display(), "0.5");
     }

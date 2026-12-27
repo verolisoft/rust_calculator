@@ -1,22 +1,10 @@
 
-#[derive(Debug, Clone, Copy, PartialEq)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Operation {
     Add,
     Subtract,
     Multiply,
     Divide,
-}
-
-impl Operation {
-    /// Devuelve el símbolo visual de la operación.
-    pub fn symbol(&self) -> &str {
-        match self {
-            Operation::Add => "+",
-            Operation::Subtract => "−",
-            Operation::Multiply => "×",
-            Operation::Divide => "÷",
-        }
-    }
 }
 
 /// Ejecuta una operación matemática.
