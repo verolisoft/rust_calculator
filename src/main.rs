@@ -6,9 +6,8 @@ use eframe::egui;
 
 use interface::window::CalculatorApp;
 
-fn main() -> eframe::Result {
-
-    let options = eframe::NativeOptions {
+fn native_options() -> eframe::NativeOptions {
+    eframe::NativeOptions {
         viewport: egui::ViewportBuilder::default()
             .with_title("Rust Calculator")
             .with_fullsize_content_view(true)
@@ -18,11 +17,13 @@ fn main() -> eframe::Result {
             .with_min_inner_size([320.0, 440.0]),
 
         ..Default::default()
-    };
+    }
+}
 
+fn main() -> eframe::Result {
     eframe::run_native(
         "rust_calculator",
-        options,
+        native_options(),
         Box::new(|_creation_context| {
             Ok(Box::new(CalculatorApp::default()))
         }),
