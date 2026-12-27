@@ -4,7 +4,7 @@ use crate::calculator::operations::Operation;
 use crate::models::calculator_state::CalculatorState;
 
 const BACKGROUND: egui::Color32 = egui::Color32::from_rgb(31, 31, 31);
-const BUTTON_GRAY: egui::Color32 = egui::Color32::from_rgb(112, 112, 112);
+const BUTTON_GRAY: egui::Color32 = egui::Color32::from_rgb(158, 158, 158);
 const BUTTON_ORANGE: egui::Color32 = egui::Color32::from_rgb(255, 149, 0);
 const BUTTON_SIZE: [f32; 2] = [58.0, 58.0];
 
@@ -35,7 +35,7 @@ impl eframe::App for CalculatorApp {
         egui::CentralPanel::default()
             .frame(egui::Frame::NONE.fill(BACKGROUND))
             .show(ui, |ui| {
-                ui.add_space(12.0);
+                ui.add_space(24.0);
 
                 ui.horizontal(|ui| {
                     ui.add_sized(
@@ -58,9 +58,10 @@ impl eframe::App for CalculatorApp {
                     );
                 });
 
-                ui.add_space(12.0);
+                ui.add_space(68.0);
 
-                ui.with_layout(
+                ui.allocate_ui_with_layout(
+                    egui::Vec2::new(ui.available_width(), 48.0),
                     egui::Layout::right_to_left(egui::Align::Center),
                     |ui| {
                         ui.label(

@@ -145,9 +145,6 @@ impl CalculatorState {
         }
     }
 
-    pub fn pending_operation(&self) -> Option<Operation> {
-        self.pending_operation
-    }
 }
 
 #[cfg(test)]
