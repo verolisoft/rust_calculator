@@ -8,6 +8,7 @@ Calculadora de escritorio escrita en Rust con `eframe` y `egui`.
 - Expresión visible encima del resultado.
 - Botones de borrar, limpiar, porcentaje y cambio de signo.
 - Interfaz responsive con temas claro y oscuro.
+- Icono propio para la ventana y el dock/tarea.
 - Compatible con Windows, macOS y Linux.
 
 ## Requisitos

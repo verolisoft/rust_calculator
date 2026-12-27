@@ -10,6 +10,7 @@ fn native_options() -> eframe::NativeOptions {
     eframe::NativeOptions {
         viewport: egui::ViewportBuilder::default()
             .with_title("Rust Calculator")
+            .with_icon(calculator_icon())
             .with_fullsize_content_view(true)
             .with_titlebar_shown(false)
             .with_title_shown(false)
@@ -18,6 +19,13 @@ fn native_options() -> eframe::NativeOptions {
 
         ..Default::default()
     }
+}
+
+fn calculator_icon() -> egui::IconData {
+    eframe::icon_data::from_png_bytes(include_bytes!(
+        "../assets/icon.png"
+    ))
+    .expect("the bundled calculator icon must be a valid PNG")
 }
 
 fn main() -> eframe::Result {
@@ -29,3 +37,6 @@ fn main() -> eframe::Result {
         }),
     )
 }
+
+#[cfg(test)]
+mod tests;
