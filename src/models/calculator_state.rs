@@ -67,6 +67,14 @@ impl CalculatorState {
         }
     }
 
+    pub fn percent(&mut self) {
+        self.message = None;
+
+        if let Ok(value) = self.display.parse::<f64>() {
+            self.display = (value / 100.0).to_string();
+        }
+    }
+
     pub fn select_operation(&mut self, operation: Operation) {
         if let Ok(value) = self.display.parse::<f64>() {
             self.stored_value = Some(value);
@@ -139,5 +147,21 @@ impl CalculatorState {
 
     pub fn pending_operation(&self) -> Option<Operation> {
         self.pending_operation
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::CalculatorState;
+
+    #[test]
+    fn percent_divides_the_display_by_one_hundred() {
+        let mut state = CalculatorState::default();
+
+        state.input_digit('5');
+        state.input_digit('0');
+        state.percent();
+
+        assert_eq!(state.display(), "0.5");
     }
 }

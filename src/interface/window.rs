@@ -3,6 +3,11 @@ use eframe::egui;
 use crate::calculator::operations::Operation;
 use crate::models::calculator_state::CalculatorState;
 
+const BACKGROUND: egui::Color32 = egui::Color32::from_rgb(31, 31, 31);
+const BUTTON_GRAY: egui::Color32 = egui::Color32::from_rgb(112, 112, 112);
+const BUTTON_ORANGE: egui::Color32 = egui::Color32::from_rgb(255, 149, 0);
+const BUTTON_SIZE: [f32; 2] = [58.0, 58.0];
+
 pub struct CalculatorApp {
     state: CalculatorState,
 }
@@ -16,160 +21,157 @@ impl Default for CalculatorApp {
 }
 
 impl eframe::App for CalculatorApp {
-
     fn ui(
         &mut self,
         ui: &mut egui::Ui,
         _frame: &mut eframe::Frame,
     ) {
-        egui::CentralPanel::default().show(ui, |ui| {
+        let mut visuals = egui::Visuals::dark();
+        visuals.panel_fill = BACKGROUND;
+        visuals.window_fill = BACKGROUND;
+        visuals.override_text_color = Some(egui::Color32::WHITE);
+        ui.ctx().set_visuals(visuals);
 
-            ui.vertical_centered(|ui| {
-                ui.heading("Rust Calculator");
+        egui::CentralPanel::default()
+            .frame(egui::Frame::NONE.fill(BACKGROUND))
+            .show(ui, |ui| {
+                ui.add_space(12.0);
 
-                ui.label("Desktop application");
-
-                ui.add_space(20.0);
-            });
-
-            // Display
-
-            egui::Frame::group(ui.style())
-                .show(ui, |ui| {
-                    ui.set_min_height(75.0);
+                ui.horizontal(|ui| {
+                    ui.add_sized(
+                        [150.0, 30.0],
+                        egui::Button::new("Mostrar barra lateral")
+                            .fill(egui::Color32::from_rgb(48, 48, 48))
+                            .corner_radius(egui::CornerRadius::same(15)),
+                    );
 
                     ui.with_layout(
-                        egui::Layout::right_to_left(
-                            egui::Align::Center
-                        ),
+                        egui::Layout::right_to_left(egui::Align::Center),
                         |ui| {
-                            ui.label(
-                                egui::RichText::new(
-                                    self.state.display()
-                                )
-                                .size(36.0)
-                                .strong()
+                            ui.add_sized(
+                                [34.0, 34.0],
+                                egui::Button::new("▦")
+                                    .fill(egui::Color32::from_rgb(70, 70, 70))
+                                    .corner_radius(egui::CornerRadius::same(17)),
                             );
                         },
                     );
                 });
 
-            // Error message
+                ui.add_space(12.0);
 
-            if let Some(message) = self.state.message() {
-                ui.colored_label(
-                    egui::Color32::LIGHT_RED,
-                    message,
+                ui.with_layout(
+                    egui::Layout::right_to_left(egui::Align::Center),
+                    |ui| {
+                        ui.label(
+                            egui::RichText::new(self.state.display())
+                                .size(40.0)
+                                .strong(),
+                        );
+                    },
                 );
-            }
 
-            ui.add_space(15.0);
+                if let Some(message) = self.state.message() {
+                    ui.colored_label(egui::Color32::LIGHT_RED, message);
+                }
 
-            // Calculator buttons
+                ui.vertical_centered(|ui| {
+                    egui::Grid::new("calculator_buttons")
+                        .num_columns(4)
+                        .spacing([8.0, 8.0])
+                        .show(ui, |ui| {
+                            if add_button(ui, "⌫", BUTTON_GRAY).clicked() {
+                                self.state.backspace();
+                            }
+                            if add_button(ui, "AC", BUTTON_GRAY).clicked() {
+                                self.state.clear();
+                            }
+                            if add_button(ui, "%", BUTTON_GRAY).clicked() {
+                                self.state.percent();
+                            }
+                            if add_button(ui, Operation::Divide.symbol(), BUTTON_ORANGE).clicked() {
+                                self.state.select_operation(Operation::Divide);
+                            }
+                            ui.end_row();
 
-            egui::Grid::new("calculator_buttons")
-                .num_columns(4)
-                .spacing([8.0, 8.0])
-                .show(ui, |ui| {
+                            if add_button(ui, "7", BUTTON_GRAY).clicked() {
+                                self.state.input_digit('7');
+                            }
+                            if add_button(ui, "8", BUTTON_GRAY).clicked() {
+                                self.state.input_digit('8');
+                            }
+                            if add_button(ui, "9", BUTTON_GRAY).clicked() {
+                                self.state.input_digit('9');
+                            }
+                            if add_button(ui, Operation::Multiply.symbol(), BUTTON_ORANGE)
+                                .clicked()
+                            {
+                                self.state.select_operation(Operation::Multiply);
+                            }
+                            ui.end_row();
 
-                    let button_size = [65.0, 50.0];
+                            if add_button(ui, "4", BUTTON_GRAY).clicked() {
+                                self.state.input_digit('4');
+                            }
+                            if add_button(ui, "5", BUTTON_GRAY).clicked() {
+                                self.state.input_digit('5');
+                            }
+                            if add_button(ui, "6", BUTTON_GRAY).clicked() {
+                                self.state.input_digit('6');
+                            }
+                            if add_button(ui, Operation::Subtract.symbol(), BUTTON_ORANGE)
+                                .clicked()
+                            {
+                                self.state.select_operation(Operation::Subtract);
+                            }
+                            ui.end_row();
 
-                    // Row 1
+                            if add_button(ui, "1", BUTTON_GRAY).clicked() {
+                                self.state.input_digit('1');
+                            }
+                            if add_button(ui, "2", BUTTON_GRAY).clicked() {
+                                self.state.input_digit('2');
+                            }
+                            if add_button(ui, "3", BUTTON_GRAY).clicked() {
+                                self.state.input_digit('3');
+                            }
+                            if add_button(ui, Operation::Add.symbol(), BUTTON_ORANGE).clicked() {
+                                self.state.select_operation(Operation::Add);
+                            }
+                            ui.end_row();
 
-                    if ui.add_sized(button_size, egui::Button::new("C")).clicked() {
-                        self.state.clear();
-                    }
-
-                    if ui.add_sized(button_size, egui::Button::new("⌫")).clicked() {
-                        self.state.backspace();
-                    }
-
-                    if ui.add_sized(button_size, egui::Button::new("±")).clicked() {
-                        self.state.toggle_sign();
-                    }
-
-                    if ui.add_sized(button_size, egui::Button::new("÷")).clicked() {
-                        self.state.select_operation(Operation::Divide);
-                    }
-
-                    ui.end_row();
-
-                    // Row 2
-
-                    if ui.add_sized(button_size, egui::Button::new("7")).clicked() {
-                        self.state.input_digit('7');
-                    }
-
-                    if ui.add_sized(button_size, egui::Button::new("8")).clicked() {
-                        self.state.input_digit('8');
-                    }
-
-                    if ui.add_sized(button_size, egui::Button::new("9")).clicked() {
-                        self.state.input_digit('9');
-                    }
-
-                    if ui.add_sized(button_size, egui::Button::new("×")).clicked() {
-                        self.state.select_operation(Operation::Multiply);
-                    }
-
-                    ui.end_row();
-
-                    // Row 3
-
-                    if ui.add_sized(button_size, egui::Button::new("4")).clicked() {
-                        self.state.input_digit('4');
-                    }
-
-                    if ui.add_sized(button_size, egui::Button::new("5")).clicked() {
-                        self.state.input_digit('5');
-                    }
-
-                    if ui.add_sized(button_size, egui::Button::new("6")).clicked() {
-                        self.state.input_digit('6');
-                    }
-
-                    if ui.add_sized(button_size, egui::Button::new("−")).clicked() {
-                        self.state.select_operation(Operation::Subtract);
-                    }
-
-                    ui.end_row();
-
-                    // Row 4
-
-                    if ui.add_sized(button_size, egui::Button::new("1")).clicked() {
-                        self.state.input_digit('1');
-                    }
-
-                    if ui.add_sized(button_size, egui::Button::new("2")).clicked() {
-                        self.state.input_digit('2');
-                    }
-
-                    if ui.add_sized(button_size, egui::Button::new("3")).clicked() {
-                        self.state.input_digit('3');
-                    }
-
-                    if ui.add_sized(button_size, egui::Button::new("+")).clicked() {
-                        self.state.select_operation(Operation::Add);
-                    }
-
-                    ui.end_row();
-
-                    // Row 5
-
-                    if ui.add_sized(button_size, egui::Button::new("0")).clicked() {
-                        self.state.input_digit('0');
-                    }
-
-                    if ui.add_sized(button_size, egui::Button::new(".")).clicked() {
-                        self.state.input_decimal();
-                    }
-
-                    if ui.add_sized(button_size, egui::Button::new("=")).clicked() {
-                        self.state.calculate();
-                    }
-
-                    ui.end_row();
+                            if add_button(ui, "±", BUTTON_GRAY).clicked() {
+                                self.state.toggle_sign();
+                            }
+                            if add_button(ui, "0", BUTTON_GRAY).clicked() {
+                                self.state.input_digit('0');
+                            }
+                            if add_button(ui, ".", BUTTON_GRAY).clicked() {
+                                self.state.input_decimal();
+                            }
+                            if add_button(ui, "=", BUTTON_ORANGE).clicked() {
+                                self.state.calculate();
+                            }
+                            ui.end_row();
+                        });
                 });
-        });
+            });
     }
+}
+
+fn add_button(
+    ui: &mut egui::Ui,
+    text: &str,
+    fill: egui::Color32,
+) -> egui::Response {
+    ui.add_sized(
+        BUTTON_SIZE,
+        egui::Button::new(
+            egui::RichText::new(text)
+                .size(24.0)
+                .color(egui::Color32::WHITE),
+        )
+        .fill(fill)
+        .corner_radius(egui::CornerRadius::same(29)),
+    )
 }
