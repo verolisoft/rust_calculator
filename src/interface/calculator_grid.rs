@@ -5,7 +5,7 @@ use crate::calculator::operations::Operation;
 use crate::models::calculator_state::CalculatorState;
 
 use super::layout::GRID_GAP;
-use super::theme::{BUTTON_GRAY, BUTTON_ORANGE};
+use super::theme::{self, Palette};
 
 #[derive(Clone, Copy)]
 enum ButtonTone {
@@ -14,10 +14,10 @@ enum ButtonTone {
 }
 
 impl ButtonTone {
-    fn fill(self) -> egui::Color32 {
+    fn fill(self, palette: Palette) -> egui::Color32 {
         match self {
-            Self::Gray => BUTTON_GRAY,
-            Self::Orange => BUTTON_ORANGE,
+            Self::Gray => palette.number_button,
+            Self::Orange => palette.operation_button,
         }
     }
 }
@@ -97,6 +97,7 @@ pub fn show(
     state: &mut CalculatorState,
     button_size: f32,
 ) {
+    let palette = theme::palette(ui.ctx().theme());
     let parent_rect = ui.available_rect_before_wrap();
     let grid_rect = centered_grid_rect(parent_rect, button_size);
 
@@ -109,7 +110,7 @@ pub fn show(
                 .show(ui, |ui| {
                     for row in BUTTON_ROWS {
                         for spec in row {
-                            if add_button(ui, spec, button_size).clicked() {
+                            if add_button(ui, spec, button_size, palette).clicked() {
                                 state.execute(spec.action);
                             }
                         }
@@ -138,16 +139,19 @@ fn add_button(
     ui: &mut egui::Ui,
     spec: ButtonSpec,
     size: f32,
+    palette: Palette,
 ) -> egui::Response {
     ui.add_sized(
         egui::Vec2::splat(size),
         egui::Button::new(
             egui::RichText::new(spec.label)
-                .size(24.0)
-                .color(egui::Color32::WHITE),
+                .size(size * 0.414)
+                .color(palette.text),
         )
-        .fill(spec.tone.fill())
-        .corner_radius(egui::CornerRadius::same(29)),
+        .fill(spec.tone.fill(palette))
+        .corner_radius(egui::CornerRadius::same(
+            (size / 2.0).round().min(u8::MAX as f32) as u8,
+        )),
     )
 }
 

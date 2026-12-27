@@ -23,42 +23,32 @@ impl eframe::App for CalculatorApp {
         _frame: &mut eframe::Frame,
     ) {
         theme::apply(ui);
+        let palette = theme::palette(ui.ctx().theme());
 
         egui::CentralPanel::default()
-            .frame(egui::Frame::NONE.fill(theme::BACKGROUND))
+            .frame(egui::Frame::NONE.fill(palette.background))
             .show(ui, |ui| {
                 ui.add_space(24.0);
 
-                ui.horizontal(|ui| {
-                    ui.add_sized(
-                        [150.0, 30.0],
-                        egui::Button::new("Mostrar barra lateral")
-                            .fill(theme::TOP_BAR_BUTTON)
-                            .corner_radius(egui::CornerRadius::same(15)),
-                    );
-
-                    ui.with_layout(
-                        egui::Layout::right_to_left(egui::Align::Center),
-                        |ui| {
-                            ui.add_sized(
-                                [34.0, 34.0],
-                                egui::Button::new("▦")
-                                    .fill(theme::GRID_BUTTON)
-                                    .corner_radius(egui::CornerRadius::same(17)),
-                            );
-                        },
-                    );
-                });
-
-                ui.add_space(12.0);
+                let display_size =
+                    layout::responsive_display_size(ui.available_width());
+                let expression_size = display_size * 0.55;
 
                 ui.allocate_ui_with_layout(
-                    egui::Vec2::new(ui.available_width(), 48.0),
-                    egui::Layout::right_to_left(egui::Align::Center),
+                    egui::Vec2::new(
+                        ui.available_width(),
+                        display_size + expression_size + 8.0,
+                    ),
+                    egui::Layout::top_down(egui::Align::RIGHT),
                     |ui| {
                         ui.label(
-                            egui::RichText::new(self.state.display())
-                                .size(40.0)
+                            egui::RichText::new(self.state.expression())
+                                .size(expression_size)
+                                .color(palette.secondary_text),
+                        );
+                        ui.label(
+                            egui::RichText::new(self.state.result())
+                                .size(display_size)
                                 .strong(),
                         );
                     },
