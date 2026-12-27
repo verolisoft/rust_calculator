@@ -7,6 +7,17 @@ pub enum Operation {
     Divide,
 }
 
+impl Operation {
+    pub fn symbol(self) -> &'static str {
+        match self {
+            Operation::Add => "+",
+            Operation::Subtract => "−",
+            Operation::Multiply => "×",
+            Operation::Divide => "÷",
+        }
+    }
+}
+
 /// Ejecuta una operación matemática.
 ///
 /// Devuelve:
