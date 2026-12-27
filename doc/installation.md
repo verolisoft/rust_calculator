@@ -2,7 +2,8 @@
 
 ## Requisitos comunes
 
-Instala Rust stable con `rustup`:
+Instala Git y Rust stable con `rustup`. El proyecto usa la edición 2024 de
+Rust, por lo que necesitas Rust 1.85 o superior.
 
 ```bash
 curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh
@@ -13,15 +14,19 @@ Reinicia la terminal y verifica la instalación:
 ```bash
 rustc --version
 cargo --version
+git --version
 ```
 
 ## Windows
 
 Instala las herramientas de compilación de Visual Studio con el componente
-**Desktop development with C++**. Después, desde PowerShell:
+**Desktop development with C++**. Instala Rust desde
+https://rustup.rs usando `rustup-init.exe` y abre una terminal nueva.
+
+Después, desde PowerShell:
 
 ```powershell
-git clone <URL_DEL_REPOSITORIO>
+git clone https://github.com/verolisoft/rust_calculator.git
 cd rust_calculator
 cargo run
 ```
@@ -45,7 +50,7 @@ xcode-select --install
 Después:
 
 ```bash
-git clone <URL_DEL_REPOSITORIO>
+git clone https://github.com/verolisoft/rust_calculator.git
 cd rust_calculator
 cargo run
 ```
@@ -78,7 +83,7 @@ sudo apt install -y \
 Después:
 
 ```bash
-git clone <URL_DEL_REPOSITORIO>
+git clone https://github.com/verolisoft/rust_calculator.git
 cd rust_calculator
 cargo run
 ```
@@ -96,6 +101,17 @@ El ejecutable queda en `target/release/rust_calculator`.
 ```bash
 cargo check --all-targets
 cargo test --all-targets
+cargo build --all-targets
 cargo run
 cargo build --release
 ```
+
+## GitHub Actions
+
+El workflow `.github/workflows/build.yml` compila y prueba el proyecto en:
+
+- Ubuntu
+- macOS
+- Windows
+
+Se ejecuta al hacer `push` o abrir una solicitud de cambios.

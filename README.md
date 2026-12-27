@@ -1,6 +1,6 @@
 # Rust Calculator
 
-Calculadora de escritorio escrita en Rust con `eframe` y `egui`.
+Calculadora de escritorio escrita en Rust 2024 con `eframe` y `egui`.
 
 ## Características
 
@@ -10,10 +10,12 @@ Calculadora de escritorio escrita en Rust con `eframe` y `egui`.
 - Interfaz responsive con temas claro y oscuro.
 - Icono propio para la ventana y el dock/tarea.
 - Compatible con Windows, macOS y Linux.
+- Compilación automática en GitHub Actions para las tres plataformas.
 
 ## Requisitos
 
-- Rust stable instalado con `rustup`.
+- Git.
+- Rust stable 1.85 o superior, instalado con `rustup`.
 - Herramientas de compilación del sistema operativo.
 
 Consulta [la guía de instalación](doc/installation.md) para preparar
@@ -22,7 +24,7 @@ Windows, macOS o Linux.
 ## Instalación rápida
 
 ```bash
-git clone <URL_DEL_REPOSITORIO>
+git clone https://github.com/verolisoft/rust_calculator.git
 cd rust_calculator
 cargo build
 ```
@@ -49,6 +51,16 @@ cargo check --all-targets
 cargo test --all-targets
 ```
 
+## Arquitectura
+
+- `src/main.rs`: configuración de la ventana nativa y punto de entrada.
+- `src/calculator`: acciones, operaciones y evaluación de expresiones.
+- `src/models`: estado de la calculadora.
+- `src/interface`: tema, layout y componentes gráficos.
+- `src/tests.rs`: pruebas del punto de entrada.
+- `assets/icon.png`: icono incluido en la aplicación.
+
 ## Documentación
 
 - [Instalación por sistema operativo](doc/installation.md)
+- [Workflow de compilación](.github/workflows/build.yml)
