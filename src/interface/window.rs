@@ -27,10 +27,6 @@ impl eframe::App for CalculatorApp {
         egui::CentralPanel::default()
             .frame(egui::Frame::NONE.fill(theme::BACKGROUND))
             .show(ui, |ui| {
-                let available = ui.available_size();
-                let button_size =
-                    layout::responsive_button_size(available);
-
                 ui.add_space(24.0);
 
                 ui.horizontal(|ui| {
@@ -72,7 +68,9 @@ impl eframe::App for CalculatorApp {
                     ui.colored_label(egui::Color32::LIGHT_RED, message);
                 }
 
-                calculator_grid::show(ui, &mut self.state, available, button_size);
+                let available = ui.available_size();
+                let button_size = layout::responsive_button_size(available);
+                calculator_grid::show(ui, &mut self.state, button_size);
             });
     }
 }

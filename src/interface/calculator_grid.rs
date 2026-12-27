@@ -95,12 +95,13 @@ const BUTTON_ROWS: [[ButtonSpec; 4]; 5] = [
 pub fn show(
     ui: &mut egui::Ui,
     state: &mut CalculatorState,
-    available: egui::Vec2,
     button_size: f32,
 ) {
-    ui.allocate_ui_with_layout(
-        available,
-        egui::Layout::top_down(egui::Align::Center),
+    let parent_rect = ui.available_rect_before_wrap();
+    let grid_rect = centered_grid_rect(parent_rect, button_size);
+
+    ui.scope_builder(
+        egui::UiBuilder::new().max_rect(grid_rect),
         |ui| {
             egui::Grid::new("calculator_buttons")
                 .num_columns(4)
@@ -119,6 +120,20 @@ pub fn show(
     );
 }
 
+fn centered_grid_rect(
+    parent_rect: egui::Rect,
+    button_size: f32,
+) -> egui::Rect {
+    let grid_width = (button_size * 4.0) + (GRID_GAP * 3.0);
+    let grid_height = (button_size * 5.0) + (GRID_GAP * 4.0);
+    let grid_min = egui::pos2(
+        parent_rect.center().x - (grid_width / 2.0),
+        parent_rect.min.y,
+    );
+
+    egui::Rect::from_min_size(grid_min, egui::vec2(grid_width, grid_height))
+}
+
 fn add_button(
     ui: &mut egui::Ui,
     spec: ButtonSpec,
@@ -134,5 +149,23 @@ fn add_button(
         .fill(spec.tone.fill())
         .corner_radius(egui::CornerRadius::same(29)),
     )
+}
+
+#[cfg(test)]
+mod tests {
+    use super::centered_grid_rect;
+    use eframe::egui;
+
+    #[test]
+    fn grid_rect_is_horizontally_centered_in_its_parent() {
+        let parent = egui::Rect::from_min_size(
+            egui::pos2(0.0, 0.0),
+            egui::vec2(715.0, 500.0),
+        );
+
+        let grid = centered_grid_rect(parent, 58.0);
+
+        assert_eq!(grid.center().x, parent.center().x);
+    }
 }
 
